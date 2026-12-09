@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -24,8 +25,11 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
   bool get _isCompleted => _currentTask['time'] == 'Selesai';
 
   void _showEditDialog() {
-    final titleController = TextEditingController(text: _currentTask['title']);
-    final descController = TextEditingController(text: _currentTask['desc']);
+    final titleController =
+        TextEditingController(text: _currentTask['title']);
+    final descController =
+        TextEditingController(text: _currentTask['desc']);
+
     String deadlineStr = _currentTask['time'] ?? '';
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -36,11 +40,13 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
       builder: (modalCtx) {
         return StatefulBuilder(
           builder: (context, setModalState) {
-            final cardBg = isDark ? const Color(0xff1e1e1e) : Colors.white;
+            final cardBg =
+                isDark ? const Color(0xff1e1e1e) : Colors.white;
             final inputBg = isDark
                 ? const Color(0xff2a2a2a)
                 : const Color(0xfff2f6f3);
-            final titleColor = isDark ? Colors.white : const Color(0xff304b46);
+            final titleColor =
+                isDark ? Colors.white : const Color(0xff304b46);
 
             return Container(
               padding: EdgeInsets.only(
@@ -130,6 +136,7 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                           ),
                           lastDate: DateTime(2100),
                         );
+
                         if (picked != null) {
                           setModalState(() {
                             deadlineStr =
@@ -162,14 +169,18 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                                     : deadlineStr,
                                 style: TextStyle(
                                   fontWeight: FontWeight.w500,
-                                  color: isDark ? Colors.white : Colors.black87,
+                                  color: isDark
+                                      ? Colors.white
+                                      : Colors.black87,
                                 ),
                               ),
                             ),
                             Icon(
                               Icons.edit,
                               size: 18,
-                              color: isDark ? Colors.white54 : Colors.grey,
+                              color: isDark
+                                  ? Colors.white54
+                                  : Colors.grey,
                             ),
                           ],
                         ),
@@ -190,9 +201,12 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                           ),
                         ),
                         onPressed: () {
-                          if (titleController.text.trim().isEmpty) return;
+                          if (titleController.text.trim().isEmpty) {
+                            return;
+                          }
 
                           final updated = {
+                            ..._currentTask,
                             'title': titleController.text.trim(),
                             'desc': descController.text.trim(),
                             'time': deadlineStr.isEmpty
@@ -210,9 +224,12 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                           });
 
                           Navigator.pop(modalCtx);
+
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: const Text('Tugas berhasil diperbarui!'),
+                              content: const Text(
+                                'Tugas berhasil diperbarui!',
+                              ),
                               backgroundColor: isDark
                                   ? const Color(0xff4a7c6f)
                                   : const Color(0xff304b46),
@@ -234,10 +251,12 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
 
   void _confirmDelete() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xff1e1e1e) : Colors.white,
+        backgroundColor:
+            isDark ? const Color(0xff1e1e1e) : Colors.white,
         title: Text(
           'Hapus Tugas',
           style: TextStyle(
@@ -247,15 +266,21 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
         ),
         content: Text(
           'Apakah Anda yakin ingin menghapus "${_currentTask['title']}"?',
-          style: TextStyle(color: isDark ? Colors.white70 : Colors.black87),
+          style: TextStyle(
+            color: isDark ? Colors.white70 : Colors.black87,
+          ),
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
             child: Text(
               'Batal',
-              style: TextStyle(color: isDark ? Colors.white60 : Colors.black54),
+              style: TextStyle(
+                color: isDark ? Colors.white60 : Colors.black54,
+              ),
             ),
           ),
           ElevatedButton(
@@ -268,10 +293,14 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                 context,
                 listen: false,
               ).deleteTask(_currentTask);
+
               Navigator.pop(dialogCtx);
               Navigator.pop(context);
+
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Tugas telah dihapus')),
+                const SnackBar(
+                  content: Text('Tugas telah dihapus'),
+                ),
               );
             },
             child: const Text('Hapus'),
@@ -283,9 +312,13 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xff121212) : const Color(0xffe3ece7);
-    final cardColor = isDark ? const Color(0xff1e1e1e) : Colors.white;
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
+
+    final bgColor =
+        isDark ? const Color(0xff121212) : const Color(0xffe3ece7);
+    final cardColor =
+        isDark ? const Color(0xff1e1e1e) : Colors.white;
     final primaryColor = isDark
         ? const Color(0xff4a7c6f)
         : const Color(0xff304b46);
@@ -369,7 +402,9 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              _isCompleted ? 'Selesai' : 'Sedang Berjalan',
+                              _isCompleted
+                                  ? 'Selesai'
+                                  : 'Sedang Berjalan',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
@@ -411,7 +446,9 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                       fontWeight: FontWeight.bold,
                       color: _isCompleted
                           ? Colors.grey
-                          : (isDark ? Colors.white : const Color(0xff222222)),
+                          : (isDark
+                              ? Colors.white
+                              : const Color(0xff222222)),
                       decoration: _isCompleted
                           ? TextDecoration.lineThrough
                           : TextDecoration.none,
@@ -428,14 +465,16 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                             : const Color(0xff60766f),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        _currentTask['time'] ?? '-',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: isDark
-                              ? Colors.white70
-                              : const Color(0xff60766f),
-                          fontWeight: FontWeight.w500,
+                      Expanded(
+                        child: Text(
+                          _currentTask['time'] ?? '-',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: isDark
+                                ? Colors.white70
+                                : const Color(0xff60766f),
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
@@ -452,7 +491,9 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : const Color(0xff304b46),
+                color: isDark
+                    ? Colors.white
+                    : const Color(0xff304b46),
               ),
             ),
             const SizedBox(height: 10),
@@ -464,26 +505,31 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Text(
-                (_currentTask['desc'] == null || _currentTask['desc']!.isEmpty)
+                (_currentTask['desc'] == null ||
+                        _currentTask['desc']!.isEmpty)
                     ? 'Tidak ada deskripsi tambahan untuk tugas ini.'
                     : _currentTask['desc']!,
                 style: TextStyle(
                   fontSize: 15,
                   height: 1.5,
-                  color: isDark ? Colors.white70 : Colors.black87,
+                  color: isDark
+                      ? Colors.white70
+                      : Colors.black87,
                 ),
               ),
             ),
 
             const SizedBox(height: 24),
 
-            // Checklist & Informasi Tambahan
+            // Informasi Tambahan
             Text(
               'Informasi Proyek',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : const Color(0xff304b46),
+                color: isDark
+                    ? Colors.white
+                    : const Color(0xff304b46),
               ),
             ),
             const SizedBox(height: 10),
@@ -504,17 +550,23 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                   ),
                   Divider(
                     height: 20,
-                    color: isDark ? Colors.white12 : Colors.grey.shade200,
+                    color: isDark
+                        ? Colors.white12
+                        : Colors.grey.shade200,
                   ),
                   _infoRow(
                     Icons.flag_outlined,
                     'Status',
-                    _isCompleted ? 'Tugas Selesai' : 'Dalam Pengerjaan',
+                    _isCompleted
+                        ? 'Tugas Selesai'
+                        : 'Dalam Pengerjaan',
                     isDark,
                   ),
                   Divider(
                     height: 20,
-                    color: isDark ? Colors.white12 : Colors.grey.shade200,
+                    color: isDark
+                        ? Colors.white12
+                        : Colors.grey.shade200,
                   ),
                   _infoRow(
                     Icons.alarm,
@@ -537,8 +589,8 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                   backgroundColor: _isCompleted
                       ? Colors.grey.shade700
                       : (isDark
-                            ? const Color(0xff4a7c6f)
-                            : const Color(0xff304b46)),
+                          ? const Color(0xff4a7c6f)
+                          : const Color(0xff304b46)),
                   foregroundColor: Colors.white,
                   elevation: 2,
                   shape: RoundedRectangleBorder(
@@ -546,7 +598,9 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                   ),
                 ),
                 icon: Icon(
-                  _isCompleted ? Icons.undo : Icons.check_circle_outline,
+                  _isCompleted
+                      ? Icons.undo
+                      : Icons.check_circle_outline,
                 ),
                 label: Text(
                   _isCompleted
@@ -558,13 +612,15 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                   ),
                 ),
                 onPressed: () {
+                  final wasCompleted = _isCompleted;
+
                   Provider.of<TaskProvider>(
                     context,
                     listen: false,
                   ).toggleTaskStatus(_currentTask);
 
                   setState(() {
-                    if (_isCompleted) {
+                    if (wasCompleted) {
                       _currentTask['time'] = 'Deadline: Hari ini';
                     } else {
                       _currentTask['time'] = 'Selesai';
@@ -574,9 +630,9 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        _isCompleted
-                            ? 'Tugas ditandai selesai!'
-                            : 'Tugas dikembalikan ke antrian pengerjaan!',
+                        wasCompleted
+                            ? 'Tugas dikembalikan ke antrian pengerjaan!'
+                            : 'Tugas ditandai selesai!',
                       ),
                       backgroundColor: isDark
                           ? const Color(0xff4a7c6f)
@@ -593,29 +649,51 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
     );
   }
 
-  Widget _infoRow(IconData icon, String label, String value, bool isDark) {
+  // Fungsi informasi yang sudah diperbaiki agar tidak overflow
+  Widget _infoRow(
+    IconData icon,
+    String label,
+    String value,
+    bool isDark,
+  ) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(
           icon,
           size: 20,
-          color: isDark ? const Color(0xff80cbc4) : const Color(0xff304b46),
+          color: isDark
+              ? const Color(0xff80cbc4)
+              : const Color(0xff304b46),
         ),
         const SizedBox(width: 12),
-        Text(
-          label,
-          style: TextStyle(
-            color: isDark ? Colors.white60 : Colors.grey,
-            fontSize: 14,
+
+        Expanded(
+          flex: 2,
+          child: Text(
+            label,
+            style: TextStyle(
+              color: isDark ? Colors.white60 : Colors.grey,
+              fontSize: 14,
+            ),
           ),
         ),
-        const Spacer(),
-        Text(
-          value,
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-            color: isDark ? Colors.white : const Color(0xff304b46),
+
+        const SizedBox(width: 8),
+
+        Expanded(
+          flex: 3,
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            softWrap: true,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              color: isDark
+                  ? Colors.white
+                  : const Color(0xff304b46),
+            ),
           ),
         ),
       ],

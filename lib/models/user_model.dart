@@ -1,6 +1,8 @@
+
 import 'dart:convert';
 
 class UserModel {
+  final String? uid;
   final String name;
   final String email;
   final String phone;
@@ -8,6 +10,7 @@ class UserModel {
   final String avatarUrl;
 
   UserModel({
+    this.uid,
     required this.name,
     required this.email,
     this.phone = '',
@@ -16,6 +19,7 @@ class UserModel {
   });
 
   UserModel copyWith({
+    String? uid,
     String? name,
     String? email,
     String? phone,
@@ -23,6 +27,7 @@ class UserModel {
     String? avatarUrl,
   }) {
     return UserModel(
+      uid: uid ?? this.uid,
       name: name ?? this.name,
       email: email ?? this.email,
       phone: phone ?? this.phone,
@@ -33,6 +38,7 @@ class UserModel {
 
   Map<String, dynamic> toMap() {
     return {
+      'uid': uid,
       'name': name,
       'email': email,
       'phone': phone,
@@ -43,11 +49,13 @@ class UserModel {
 
   factory UserModel.fromMap(Map<String, dynamic> map) {
     return UserModel(
+      uid: map['uid'],
       name: map['name'] ?? '',
       email: map['email'] ?? '',
       phone: map['phone'] ?? '',
       bio: map['bio'] ?? 'Productivity enthusiast & task master',
-      avatarUrl: map['avatarUrl'] ?? 'https://i.pravatar.cc/150?img=3',
+      avatarUrl: map['avatarUrl'] ??
+          'https://i.pravatar.cc/150?img=3',
     );
   }
 

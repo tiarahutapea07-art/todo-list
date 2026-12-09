@@ -118,7 +118,9 @@ class _ProfilePageState extends State<ProfilePage> {
               padding: const EdgeInsets.fromLTRB(22, 16, 22, 30),
               decoration: BoxDecoration(
                 color: cardBg,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
                 boxShadow: const [
                   BoxShadow(
                     color: Colors.black26,
@@ -147,13 +149,18 @@ class _ProfilePageState extends State<ProfilePage> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: (isDark ? const Color(0xff4a7c6f) : const Color(0xff1f4d40))
-                              .withOpacity(0.15),
+                          color:
+                              (isDark
+                                      ? const Color(0xff4a7c6f)
+                                      : const Color(0xff1f4d40))
+                                  .withOpacity(0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
                           Icons.settings,
-                          color: isDark ? const Color(0xff80cbc4) : const Color(0xff1f4d40),
+                          color: isDark
+                              ? const Color(0xff80cbc4)
+                              : const Color(0xff1f4d40),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -171,10 +178,14 @@ class _ProfilePageState extends State<ProfilePage> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xff292929) : const Color(0xfff2f6f4),
+                      color: isDark
+                          ? const Color(0xff292929)
+                          : const Color(0xfff2f6f4),
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: isDark ? const Color(0xff3a3a3a) : const Color(0xffdbe7e2),
+                        color: isDark
+                            ? const Color(0xff3a3a3a)
+                            : const Color(0xffdbe7e2),
                       ),
                     ),
                     child: Row(
@@ -199,7 +210,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                     : 'Nonaktif — Tampilan cerah klasik',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: isDark ? Colors.white60 : Colors.black54,
+                                  color: isDark
+                                      ? Colors.white60
+                                      : Colors.black54,
                                 ),
                               ),
                             ],
@@ -221,7 +234,9 @@ class _ProfilePageState extends State<ProfilePage> {
                     contentPadding: const EdgeInsets.symmetric(horizontal: 6),
                     leading: Icon(
                       Icons.notifications_active_outlined,
-                      color: isDark ? const Color(0xff80cbc4) : const Color(0xff1f4d40),
+                      color: isDark
+                          ? const Color(0xff80cbc4)
+                          : const Color(0xff1f4d40),
                     ),
                     title: Text(
                       'Notifikasi Pengingat',
@@ -232,7 +247,10 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     trailing: const Text(
                       'Aktif',
-                      style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: Colors.green,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     onTap: () {},
                   ),
@@ -242,8 +260,9 @@ class _ProfilePageState extends State<ProfilePage> {
                     height: 48,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            isDark ? const Color(0xff4a7c6f) : const Color(0xff1f4d40),
+                        backgroundColor: isDark
+                            ? const Color(0xff4a7c6f)
+                            : const Color(0xff1f4d40),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -269,12 +288,16 @@ class _ProfilePageState extends State<ProfilePage> {
       builder: (dialogCtx) {
         return AlertDialog(
           backgroundColor: isDark ? const Color(0xff1e1e1e) : Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           title: Row(
             children: [
               Icon(
                 Icons.help_outline,
-                color: isDark ? const Color(0xff80cbc4) : const Color(0xff1f4d40),
+                color: isDark
+                    ? const Color(0xff80cbc4)
+                    : const Color(0xff1f4d40),
               ),
               const SizedBox(width: 10),
               Text(
@@ -319,14 +342,18 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 4),
               Text(
                 'Email: support@taskflow.dev\nWebsite: https://taskflow.dev',
-                style: TextStyle(color: isDark ? Colors.white60 : Colors.grey.shade700),
+                style: TextStyle(
+                  color: isDark ? Colors.white60 : Colors.grey.shade700,
+                ),
               ),
             ],
           ),
           actions: [
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: isDark ? const Color(0xff4a7c6f) : const Color(0xff1f4d40),
+                backgroundColor: isDark
+                    ? const Color(0xff4a7c6f)
+                    : const Color(0xff1f4d40),
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.pop(dialogCtx),
@@ -371,14 +398,30 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
             onPressed: () async {
               Navigator.pop(dialogCtx);
-              final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+              final taskProvider = Provider.of<TaskProvider>(
+                context,
+                listen: false,
+              );
+
+              final authProvider = Provider.of<AuthProvider>(
+                context,
+                listen: false,
+              );
+
+              // Membersihkan daftar tugas dari memori
+              taskProvider.clearTasks();
+
+              // Logout dari akun
               await authProvider.logout();
 
               if (mounted) {
                 if (widget.loginPageBuilder != null) {
                   Navigator.pushAndRemoveUntil(
                     context,
-                    MaterialPageRoute(builder: (_) => widget.loginPageBuilder!()),
+                    MaterialPageRoute(
+                      builder: (_) => widget.loginPageBuilder!(),
+                    ),
                     (route) => false,
                   );
                 } else {
@@ -401,8 +444,12 @@ class _ProfilePageState extends State<ProfilePage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final bgColor = isDark ? const Color(0xff121212) : const Color(0xffeaf0ec);
-    final headerColor = isDark ? const Color(0xff16342d) : const Color(0xff1f4d40);
-    final primaryColor = isDark ? const Color(0xff4a7c6f) : const Color(0xff1f4d40);
+    final headerColor = isDark
+        ? const Color(0xff16342d)
+        : const Color(0xff1f4d40);
+    final primaryColor = isDark
+        ? const Color(0xff4a7c6f)
+        : const Color(0xff1f4d40);
     final cardColor = isDark ? const Color(0xff1e1e1e) : Colors.white;
     final textColor = isDark ? Colors.white : const Color(0xff111815);
     final subTextColor = isDark ? Colors.white70 : const Color(0xff525d58);
@@ -439,13 +486,18 @@ class _ProfilePageState extends State<ProfilePage> {
                         // ===== Kartu Profil Utama =====
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 22,
+                            vertical: 28,
+                          ),
                           decoration: BoxDecoration(
                             color: cardColor,
                             borderRadius: BorderRadius.circular(26),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(isDark ? 0.35 : 0.08),
+                                color: Colors.black.withOpacity(
+                                  isDark ? 0.35 : 0.08,
+                                ),
                                 blurRadius: 16,
                                 offset: const Offset(0, 6),
                               ),
@@ -482,7 +534,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (_) => const EditProfilePage(),
+                                            builder: (_) =>
+                                                const EditProfilePage(),
                                           ),
                                         );
                                       },
@@ -492,7 +545,10 @@ class _ProfilePageState extends State<ProfilePage> {
                                         decoration: BoxDecoration(
                                           color: primaryColor,
                                           shape: BoxShape.circle,
-                                          border: Border.all(color: cardColor, width: 3),
+                                          border: Border.all(
+                                            color: cardColor,
+                                            width: 3,
+                                          ),
                                         ),
                                         child: const Icon(
                                           Icons.edit,
@@ -520,16 +576,24 @@ class _ProfilePageState extends State<ProfilePage> {
                               const SizedBox(height: 6),
                               Text(
                                 user?.email ?? '-',
-                                style: TextStyle(color: subTextColor, fontSize: 15.5),
+                                style: TextStyle(
+                                  color: subTextColor,
+                                  fontSize: 15.5,
+                                ),
                               ),
-                              if (user?.phone != null && user!.phone.isNotEmpty) ...[
+                              if (user?.phone != null &&
+                                  user!.phone.isNotEmpty) ...[
                                 const SizedBox(height: 4),
                                 Text(
                                   user.phone,
-                                  style: TextStyle(color: subTextColor, fontSize: 15.5),
+                                  style: TextStyle(
+                                    color: subTextColor,
+                                    fontSize: 15.5,
+                                  ),
                                 ),
                               ],
-                              if (user?.bio != null && user!.bio.isNotEmpty) ...[
+                              if (user?.bio != null &&
+                                  user!.bio.isNotEmpty) ...[
                                 const SizedBox(height: 16),
                                 Container(
                                   width: double.infinity,
@@ -565,13 +629,18 @@ class _ProfilePageState extends State<ProfilePage> {
 
                         // ===== Kartu Tema Aplikasi =====
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 15,
+                          ),
                           decoration: BoxDecoration(
                             color: cardColor,
                             borderRadius: BorderRadius.circular(22),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(isDark ? 0.3 : 0.06),
+                                color: Colors.black.withOpacity(
+                                  isDark ? 0.3 : 0.06,
+                                ),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
@@ -589,7 +658,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                   borderRadius: BorderRadius.circular(17),
                                 ),
                                 child: Icon(
-                                  isDark ? Icons.dark_mode_rounded : Icons.wb_sunny_outlined,
+                                  isDark
+                                      ? Icons.dark_mode_rounded
+                                      : Icons.wb_sunny_outlined,
                                   size: 27,
                                   color: isDark
                                       ? const Color(0xff80cbc4)
@@ -611,7 +682,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      isDark ? 'Mode Gelap Aktif' : 'Mode Terang Aktif',
+                                      isDark
+                                          ? 'Mode Gelap Aktif'
+                                          : 'Mode Terang Aktif',
                                       style: TextStyle(
                                         fontSize: 14,
                                         color: isDark
@@ -705,7 +778,9 @@ class _ProfilePageState extends State<ProfilePage> {
                           onTap: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(builder: (_) => const EditProfilePage()),
+                              MaterialPageRoute(
+                                builder: (_) => const EditProfilePage(),
+                              ),
                             );
                           },
                         ),

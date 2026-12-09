@@ -1,140 +1,134 @@
-import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class TaskProvider extends ChangeNotifier {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
   List<Map<String, String>> _inProgressTasks = [];
   List<Map<String, String>> _completedTasks = [];
+
   bool isLoading = false;
 
   List<Map<String, String>> get inProgressTasks => _inProgressTasks;
   List<Map<String, String>> get completedTasks => _completedTasks;
+
   List<Map<String, String>> get allTasks => [
     ..._inProgressTasks,
     ..._completedTasks,
   ];
 
+  // Membersihkan daftar tugas dari memori saat logout
+  void clearTasks() {
+    _inProgressTasks = [];
+    _completedTasks = [];
+    notifyListeners();
+  }
+
+  // Koleksi tugas berdasarkan UID pengguna Firebase
+  CollectionReference<Map<String, dynamic>>? get _userTasksCollection {
+    final currentUser = _auth.currentUser;
+
+    if (currentUser == null) return null;
+
+    return _firestore
+        .collection('users')
+        .doc(currentUser.uid)
+        .collection('tasks');
+  }
+
+  // Membuat ID untuk tugas demo lokal
+  String _generateLocalId() {
+    return DateTime.now().microsecondsSinceEpoch.toString();
+  }
+
+  // Menyimpan tugas demo ke SharedPreferences
   Future<void> _saveToLocal() async {
     final prefs = await SharedPreferences.getInstance();
+
     await prefs.setString('inProgressTasks', jsonEncode(_inProgressTasks));
+
     await prefs.setString('completedTasks', jsonEncode(_completedTasks));
   }
 
+  // Mengambil tugas demo dari SharedPreferences
   Future<void> loadFromLocal() async {
     final prefs = await SharedPreferences.getInstance();
+
     final inProgress = prefs.getString('inProgressTasks');
     final completed = prefs.getString('completedTasks');
 
     if (inProgress != null) {
       final List decoded = jsonDecode(inProgress);
-      _inProgressTasks = decoded
-          .map((e) => Map<String, String>.from(e))
-          .toList();
+
+      _inProgressTasks = decoded.map<Map<String, String>>((e) {
+        final task = Map<String, String>.from(e);
+        task['_id'] ??= _generateLocalId();
+        return task;
+      }).toList();
     }
 
     if (completed != null) {
       final List decoded = jsonDecode(completed);
-      _completedTasks = decoded
-          .map((e) => Map<String, String>.from(e))
-          .toList();
+
+      _completedTasks = decoded.map<Map<String, String>>((e) {
+        final task = Map<String, String>.from(e);
+        task['_id'] ??= _generateLocalId();
+        return task;
+      }).toList();
     }
 
+    await _saveToLocal();
     notifyListeners();
   }
 
+  // Mengambil tugas dari Firestore atau penyimpanan demo lokal
   Future<void> fetchTasksFromApi() async {
     isLoading = true;
     notifyListeners();
 
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final collection = _userTasksCollection;
 
-      final existingInProgress = prefs.getString('inProgressTasks');
-      final existingCompleted = prefs.getString('completedTasks');
-
-      if (existingInProgress != null || existingCompleted != null) {
+      // Jika bukan akun Firebase, gunakan penyimpanan demo lokal
+      if (collection == null) {
         await loadFromLocal();
-        isLoading = false;
-        notifyListeners();
         return;
       }
 
-      // Ambil data awal dari API jika belum ada cache lokal
-      final response = await http.get(
-        Uri.parse('https://jsonplaceholder.typicode.com/todos?_limit=5'),
-        headers: {'Content-Type': 'application/json'},
-      );
+      final snapshot = await collection.get();
 
-      if (response.statusCode == 200) {
-        final List data = jsonDecode(response.body);
+      _inProgressTasks = [];
+      _completedTasks = [];
 
-        final List<String> namaTugas = [
-          'Tugas Basis Data',
-          'Tugas Algoritma',
-          'Tugas Pemrograman Mobile',
-          'Tugas Struktur Data',
-          'Tugas Jaringan Komputer',
-        ];
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
 
-        final List<String> deskripsiTugas = [
-          'Membuat ERD dan relasi tabel',
-          'Mengerjakan sorting dan searching',
-          'Membuat aplikasi To Do List Flutter',
-          'Mengerjakan stack dan queue',
-          'Membuat laporan topologi jaringan',
-        ];
+        final task = <String, String>{
+          '_id': doc.id,
+          'title': data['title']?.toString() ?? '',
+          'desc': data['desc']?.toString() ?? '',
+          'time': data['time']?.toString() ?? '',
+        };
 
-        final List<String> deadlineTugas = [
-          'Deadline: Senin',
-          'Deadline: Selasa',
-          'Deadline: Rabu',
-          'Deadline: Kamis',
-          'Deadline: Jumat',
-        ];
-
-        _inProgressTasks = data
-            .where((item) => item['completed'] == false)
-            .toList()
-            .asMap()
-            .entries
-            .map<Map<String, String>>((entry) {
-              final index = entry.key;
-
-              return {
-                'title': namaTugas[index % namaTugas.length],
-                'desc': deskripsiTugas[index % deskripsiTugas.length],
-                'time': deadlineTugas[index % deadlineTugas.length],
-              };
-            })
-            .toList();
-
-        _completedTasks = data
-            .where((item) => item['completed'] == true)
-            .toList()
-            .asMap()
-            .entries
-            .map<Map<String, String>>((entry) {
-              final index = entry.key;
-
-              return {
-                'title': namaTugas[index % namaTugas.length],
-                'desc': deskripsiTugas[index % deskripsiTugas.length],
-                'time': 'Selesai',
-              };
-            })
-            .toList();
-
-        await _saveToLocal();
+        if (data['isCompleted'] == true) {
+          _completedTasks.add(task);
+        } else {
+          _inProgressTasks.add(task);
+        }
       }
     } catch (e) {
       debugPrint('Error mengambil tugas: $e');
+    } finally {
+      isLoading = false;
+      notifyListeners();
     }
-
-    isLoading = false;
-    notifyListeners();
   }
 
+  // Mencari tugas
   List<Map<String, String>> searchTasks(String query) {
     if (query.trim().isEmpty) {
       return [];
@@ -150,102 +144,218 @@ class TaskProvider extends ChangeNotifier {
     }).toList();
   }
 
+  // Menambahkan tugas
   Future<void> addTask(Map<String, String> task) async {
-    _inProgressTasks.add(task);
-    await _saveToLocal();
-    notifyListeners();
-  }
+    final collection = _userTasksCollection;
 
-  Future<void> removeTask(int index) async {
-    _inProgressTasks.removeAt(index);
-    await _saveToLocal();
-    notifyListeners();
-  }
+    if (collection != null) {
+      final doc = collection.doc();
 
-  Future<void> completeTask(int index) async {
-    if (index >= 0 && index < _inProgressTasks.length) {
-      final task = Map<String, String>.from(_inProgressTasks[index]);
-      task['time'] = 'Selesai';
+      await doc.set({
+        'title': task['title'] ?? '',
+        'desc': task['desc'] ?? '',
+        'time': task['time'] ?? '',
+        'isCompleted': false,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
 
-      _completedTasks.add(task);
-      _inProgressTasks.removeAt(index);
+      _inProgressTasks.add({...task, '_id': doc.id});
+    } else {
+      final newTask = Map<String, String>.from(task);
+      newTask['_id'] = _generateLocalId();
 
+      _inProgressTasks.add(newTask);
       await _saveToLocal();
-      notifyListeners();
     }
+
+    notifyListeners();
   }
 
-  Future<void> toggleTaskStatus(Map<String, String> task) async {
-    final title = task['title'] ?? '';
-    final desc = task['desc'] ?? '';
+  // Menghapus tugas berdasarkan index
+  Future<void> removeTask(int index) async {
+    if (index < 0 || index >= _inProgressTasks.length) return;
 
-    // Cek apakah ada di inProgress
+    final task = _inProgressTasks[index];
+    final collection = _userTasksCollection;
+
+    if (collection != null) {
+      final id = task['_id'];
+
+      if (id != null) {
+        await collection.doc(id).delete();
+      }
+    } else {
+      await _saveToLocal();
+    }
+
+    _inProgressTasks.removeAt(index);
+
+    if (collection == null) {
+      await _saveToLocal();
+    }
+
+    notifyListeners();
+  }
+
+  // Menandai tugas selesai
+  Future<void> completeTask(int index) async {
+    if (index < 0 || index >= _inProgressTasks.length) return;
+
+    final task = Map<String, String>.from(_inProgressTasks[index]);
+    final collection = _userTasksCollection;
+
+    task['time'] = 'Selesai';
+
+    if (collection != null) {
+      final id = task['_id'];
+
+      if (id != null) {
+        await collection.doc(id).update({
+          'time': 'Selesai',
+          'isCompleted': true,
+        });
+      }
+    }
+
+    _completedTasks.add(task);
+    _inProgressTasks.removeAt(index);
+
+    if (collection == null) {
+      await _saveToLocal();
+    }
+
+    notifyListeners();
+  }
+
+  // Mengubah status tugas
+  Future<void> toggleTaskStatus(Map<String, String> task) async {
+    final id = task['_id'];
+
     final inProgressIndex = _inProgressTasks.indexWhere(
-      (t) => t['title'] == title && t['desc'] == desc,
+      (t) => id != null
+          ? t['_id'] == id
+          : t['title'] == task['title'] && t['desc'] == task['desc'],
     );
+
+    final completedIndex = _completedTasks.indexWhere(
+      (t) => id != null
+          ? t['_id'] == id
+          : t['title'] == task['title'] && t['desc'] == task['desc'],
+    );
+
+    final collection = _userTasksCollection;
 
     if (inProgressIndex != -1) {
       final item = Map<String, String>.from(_inProgressTasks[inProgressIndex]);
+
       item['time'] = 'Selesai';
+
+      if (collection != null && item['_id'] != null) {
+        await collection.doc(item['_id']).update({
+          'time': 'Selesai',
+          'isCompleted': true,
+        });
+      }
+
       _completedTasks.add(item);
       _inProgressTasks.removeAt(inProgressIndex);
-      await _saveToLocal();
-      notifyListeners();
-      return;
-    }
-
-    // Cek apakah ada di completed
-    final completedIndex = _completedTasks.indexWhere(
-      (t) => t['title'] == title && t['desc'] == desc,
-    );
-
-    if (completedIndex != -1) {
+    } else if (completedIndex != -1) {
       final item = Map<String, String>.from(_completedTasks[completedIndex]);
+
       item['time'] = 'Deadline: Hari ini';
+
+      if (collection != null && item['_id'] != null) {
+        await collection.doc(item['_id']).update({
+          'time': 'Deadline: Hari ini',
+          'isCompleted': false,
+        });
+      }
+
       _inProgressTasks.add(item);
       _completedTasks.removeAt(completedIndex);
-      await _saveToLocal();
-      notifyListeners();
     }
+
+    if (collection == null) {
+      await _saveToLocal();
+    }
+
+    notifyListeners();
   }
 
+  // Mengedit tugas
   Future<void> updateTask(
     Map<String, String> oldTask,
     Map<String, String> updatedTask,
   ) async {
-    final oldTitle = oldTask['title'] ?? '';
-    final oldDesc = oldTask['desc'] ?? '';
+    final id = oldTask['_id'];
 
     final inProgressIndex = _inProgressTasks.indexWhere(
-      (t) => t['title'] == oldTitle && t['desc'] == oldDesc,
+      (t) => id != null
+          ? t['_id'] == id
+          : t['title'] == oldTask['title'] && t['desc'] == oldTask['desc'],
     );
-
-    if (inProgressIndex != -1) {
-      _inProgressTasks[inProgressIndex] = updatedTask;
-      await _saveToLocal();
-      notifyListeners();
-      return;
-    }
 
     final completedIndex = _completedTasks.indexWhere(
-      (t) => t['title'] == oldTitle && t['desc'] == oldDesc,
+      (t) => id != null
+          ? t['_id'] == id
+          : t['title'] == oldTask['title'] && t['desc'] == oldTask['desc'],
     );
 
-    if (completedIndex != -1) {
-      _completedTasks[completedIndex] = updatedTask;
-      await _saveToLocal();
-      notifyListeners();
+    final collection = _userTasksCollection;
+
+    final newTask = <String, String>{...updatedTask, if (id != null) '_id': id};
+
+    if (collection != null && id != null) {
+      await collection.doc(id).update({
+        'title': newTask['title'] ?? '',
+        'desc': newTask['desc'] ?? '',
+        'time': newTask['time'] ?? '',
+      });
     }
+
+    if (inProgressIndex != -1) {
+      _inProgressTasks[inProgressIndex] = newTask;
+    } else if (completedIndex != -1) {
+      _completedTasks[completedIndex] = newTask;
+    }
+
+    if (collection == null) {
+      await _saveToLocal();
+    }
+
+    notifyListeners();
   }
 
+  // Menghapus tugas
   Future<void> deleteTask(Map<String, String> task) async {
-    final title = task['title'] ?? '';
-    final desc = task['desc'] ?? '';
+    final id = task['_id'];
 
-    _inProgressTasks.removeWhere((t) => t['title'] == title && t['desc'] == desc);
-    _completedTasks.removeWhere((t) => t['title'] == title && t['desc'] == desc);
+    final collection = _userTasksCollection;
 
-    await _saveToLocal();
+    if (collection != null && id != null) {
+      await collection.doc(id).delete();
+    }
+
+    if (id != null) {
+      _inProgressTasks.removeWhere((t) => t['_id'] == id);
+      _completedTasks.removeWhere((t) => t['_id'] == id);
+    } else {
+      final title = task['title'] ?? '';
+      final desc = task['desc'] ?? '';
+
+      _inProgressTasks.removeWhere(
+        (t) => t['title'] == title && t['desc'] == desc,
+      );
+
+      _completedTasks.removeWhere(
+        (t) => t['title'] == title && t['desc'] == desc,
+      );
+    }
+
+    if (collection == null) {
+      await _saveToLocal();
+    }
+
     notifyListeners();
   }
 }

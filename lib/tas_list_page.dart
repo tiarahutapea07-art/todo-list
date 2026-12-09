@@ -365,7 +365,7 @@ class _TaskListPageState extends State<TaskListPage> {
                         final title = task['title'] ?? '';
                         final desc = task['desc'] ?? '';
                         final time = task['time'] ?? '';
-                        final isCompleted = time == 'Selesai';
+                        final isCompleted = taskProvider.isTaskCompleted(task);
 
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 16),

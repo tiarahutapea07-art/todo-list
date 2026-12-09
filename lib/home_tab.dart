@@ -338,7 +338,7 @@ class _HomeTabState extends State<HomeTab> {
 
                       return KeyedSubtree(
                         key: ValueKey(
-                          task['id'] ?? 'task-$i',
+                          task['_id'] ?? 'task-$i',
                         ),
                         child: _taskCard(
                           task,

@@ -1,26 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class AuthProvider extends ChangeNotifier {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  FirebaseAuth? get _auth =>
+      Firebase.apps.isNotEmpty ? FirebaseAuth.instance : null;
+  FirebaseFirestore? get _firestore =>
+      Firebase.apps.isNotEmpty ? FirebaseFirestore.instance : null;
 
   UserModel? _user;
   bool _isLoading = false;
+  bool _isInitialized = false;
   String? _errorMessage;
   String? _token;
 
   UserModel? get user => _user;
   bool get isLoading => _isLoading;
+  bool get isInitialized => _isInitialized;
   bool get isLoggedIn => _user != null;
   String? get errorMessage => _errorMessage;
   String? get token => _token;
 
   Future<UserModel> _getOrCreateFirestoreProfile(User firebaseUser) async {
-    final userRef = _firestore.collection('users').doc(firebaseUser.uid);
+    final firestore = _firestore;
+    if (firestore == null) {
+      return UserModel(
+        uid: firebaseUser.uid,
+        name: firebaseUser.displayName ?? 'User',
+        email: firebaseUser.email ?? '',
+      );
+    }
+
+    final userRef = firestore.collection('users').doc(firebaseUser.uid);
 
     final doc = await userRef.get();
 
@@ -63,27 +77,19 @@ class AuthProvider extends ChangeNotifier {
   }
   Future<void> _loadUserSession() async {
     try {
-      final currentUser = _auth.currentUser;
+      final currentUser = _auth?.currentUser;
 
       // Jika pengguna login melalui Firebase
       if (currentUser != null) {
         _user = await _getOrCreateFirestoreProfile(currentUser);
         await _saveUserSession(_user!);
         _token = await currentUser.getIdToken();
-        notifyListeners();
-        return;
-      }
-
-      // Jika bukan pengguna Firebase, cek sesi demo lokal
-      final prefs = await SharedPreferences.getInstance();
-      final userJson = prefs.getString('saved_user_profile');
-
-      if (userJson != null) {
-        _user = UserModel.fromJson(userJson);
-        notifyListeners();
       }
     } catch (e) {
       debugPrint('Error loading user session: $e');
+    } finally {
+      _isInitialized = true;
+      notifyListeners();
     }
   }
 
@@ -108,7 +114,13 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final credential = await _auth.signInWithEmailAndPassword(
+      final auth = _auth;
+      if (auth == null) {
+        _errorMessage = 'Firebase belum terinisialisasi';
+        return false;
+      }
+
+      final credential = await auth.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
@@ -187,7 +199,13 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final credential = await _auth.createUserWithEmailAndPassword(
+      final auth = _auth;
+      if (auth == null) {
+        _errorMessage = 'Firebase belum terinisialisasi';
+        return false;
+      }
+
+      final credential = await auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password.trim(),
       );
@@ -203,10 +221,13 @@ class AuthProvider extends ChangeNotifier {
         );
 
         // Simpan profil pengguna ke Firestore
-        await _firestore.collection('users').doc(firebaseUser.uid).set({
-          ..._user!.toMap(),
-          'createdAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+        final firestore = _firestore;
+        if (firestore != null) {
+          await firestore.collection('users').doc(firebaseUser.uid).set({
+            ..._user!.toMap(),
+            'createdAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+        }
 
         await _saveUserSession(_user!);
         _token = await firebaseUser.getIdToken();
@@ -245,36 +266,6 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // Demo Login instan untuk kemudahan testing / presentasi
-  Future<bool> quickDemoLogin() async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
-
-    await Future.delayed(const Duration(milliseconds: 600));
-
-    // Cek apakah ada session yang disimpan
-    final prefs = await SharedPreferences.getInstance();
-    final savedJson = prefs.getString('saved_user_profile');
-
-    if (savedJson != null) {
-      _user = UserModel.fromJson(savedJson);
-    } else {
-      _user = UserModel(
-        name: 'Alex Johnson',
-        email: 'alex.johnson@taskflow.dev',
-        phone: '+62 812-3456-7890',
-        bio: 'Mobile App Developer & Tech Enthusiast',
-        avatarUrl: 'avatar:dimas',
-      );
-      await _saveUserSession(_user!);
-    }
-
-    _isLoading = false;
-    notifyListeners();
-    return true;
-  }
-
   // Update profil user yang tersinkronisasi dan disimpan lokal
 
   // Update profil user yang tersinkronisasi dan disimpan lokal
@@ -290,12 +281,19 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final currentUser = _auth.currentUser;
+      final currentUser = _auth?.currentUser;
+      final trimmedEmail = email.trim();
+
+      if (currentUser != null &&
+          trimmedEmail.isNotEmpty &&
+          trimmedEmail != (currentUser.email ?? '')) {
+        await currentUser.verifyBeforeUpdateEmail(trimmedEmail);
+      }
 
       _user = UserModel(
         uid: currentUser?.uid ?? _user?.uid,
         name: name.trim(),
-        email: email.trim(),
+        email: currentUser != null ? (currentUser.email ?? trimmedEmail) : trimmedEmail,
         phone: (phone ?? _user?.phone ?? '').trim(),
         bio: (bio ?? _user?.bio ?? '').trim(),
         avatarUrl:
@@ -308,10 +306,13 @@ class AuthProvider extends ChangeNotifier {
       if (currentUser != null) {
         await currentUser.updateDisplayName(name.trim());
 
-        await _firestore
-            .collection('users')
-            .doc(currentUser.uid)
-            .set(_user!.toMap(), SetOptions(merge: true));
+        final firestore = _firestore;
+        if (firestore != null) {
+          await firestore
+              .collection('users')
+              .doc(currentUser.uid)
+              .set(_user!.toMap(), SetOptions(merge: true));
+        }
       }
 
       _isLoading = false;
@@ -333,7 +334,13 @@ class AuthProvider extends ChangeNotifier {
     }
 
     try {
-      await _auth.sendPasswordResetEmail(email: email.trim());
+      final auth = _auth;
+      if (auth == null) {
+        _errorMessage = 'Firebase belum terinisialisasi';
+        notifyListeners();
+        return false;
+      }
+      await auth.sendPasswordResetEmail(email: email.trim());
       return true;
     } catch (e) {
       _errorMessage = 'Gagal mengirim email reset: $e';
@@ -344,7 +351,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> logout() async {
     try {
-      await _auth.signOut();
+      await _auth?.signOut();
     } catch (_) {}
 
     final prefs = await SharedPreferences.getInstance();

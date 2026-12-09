@@ -99,7 +99,25 @@ class _TaskFlowAppState extends State<TaskFlowApp> {
         ),
       ),
       themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
-      home: LoginPage(toggleTheme: _toggleTheme, isDarkMode: _isDarkMode),
+      home: Consumer<AuthProvider>(
+        builder: (context, auth, _) {
+          if (!auth.isInitialized) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+          if (auth.isLoggedIn) {
+            return HomePage(
+              toggleTheme: _toggleTheme,
+              isDarkMode: _isDarkMode,
+            );
+          }
+          return LoginPage(
+            toggleTheme: _toggleTheme,
+            isDarkMode: _isDarkMode,
+          );
+        },
+      ),
     );
   }
 }
@@ -141,23 +159,6 @@ class _LoginPageState extends State<LoginPage> {
       _emailController.text.trim(),
       _passwordController.text.trim(),
     );
-
-    if (success && mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => HomePage(
-            toggleTheme: widget.toggleTheme,
-            isDarkMode: widget.isDarkMode,
-          ),
-        ),
-      );
-    }
-  }
-
-  Future<void> _handleDemoLogin() async {
-    final auth = context.read<AuthProvider>();
-    final success = await auth.quickDemoLogin();
 
     if (success && mounted) {
       Navigator.pushReplacement(
@@ -254,7 +255,7 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ],
       ),
-    );
+    ).whenComplete(emailCtrl.dispose);
   }
 
   @override
@@ -421,33 +422,6 @@ class _LoginPageState extends State<LoginPage> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                ),
-              ),
-
-              const SizedBox(height: 14),
-
-              // Tombol Masuk Cepat (Demo Mode)
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: OutlinedButton.icon(
-                  onPressed: auth.isLoading ? null : _handleDemoLogin,
-                  icon: Icon(Icons.flash_on, color: primaryColor, size: 20),
-                  label: Text(
-                    "Masuk Cepat (Demo Mode)",
-                    style: TextStyle(
-                      color: primaryColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: cardColor,
-                    side: BorderSide(color: primaryColor, width: 1.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
                 ),
               ),
 

@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'providers/auth_provider.dart';
 import 'search_page.dart';
 
 class _CalendarHeaderClipper extends CustomClipper<Path> {
@@ -57,15 +59,21 @@ class _CalendarPageState extends State<CalendarPage> {
     final now = DateTime.now();
     _focusedDay = DateTime.utc(now.year, now.month, now.day);
     _selectedDay = _focusedDay;
-    _loadOrSeedNotes();
+    _loadNotes();
   }
 
   String _dateKey(DateTime day) =>
       '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
 
-  Future<void> _loadOrSeedNotes() async {
+  String get _storageKey {
+    final user = context.read<AuthProvider>().user;
+    final scope = user?.uid ?? user?.email ?? 'guest';
+    return 'calendar_daily_notes_v2_$scope';
+  }
+
+  Future<void> _loadNotes() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('calendar_daily_notes_v2');
+    final raw = prefs.getString(_storageKey);
 
     if (raw != null) {
       try {
@@ -79,28 +87,6 @@ class _CalendarPageState extends State<CalendarPage> {
       } catch (_) {}
     }
 
-    final todayKey = _dateKey(_selectedDay);
-    if (!_notesByDate.containsKey(todayKey) || _notesByDate[todayKey]!.isEmpty) {
-      _notesByDate[todayKey] = [
-        {
-          'title': 'Desain Antarmuka Mobile',
-          'time': '09:00 - 10:30 WIB',
-          'color': '0xffde8d42',
-        },
-        {
-          'title': 'Rapat Evaluasi ERD',
-          'time': '13:00 - 14:00 WIB',
-          'color': '0xff4f8bc9',
-        },
-        {
-          'title': 'Belajar Basis Data',
-          'time': '15:30 - 17:00 WIB',
-          'color': '0xff3da17a',
-        },
-      ];
-      await _saveNotes();
-    }
-
     if (mounted) {
       setState(() {});
     }
@@ -108,7 +94,7 @@ class _CalendarPageState extends State<CalendarPage> {
 
   Future<void> _saveNotes() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('calendar_daily_notes_v2', jsonEncode(_notesByDate));
+    await prefs.setString(_storageKey, jsonEncode(_notesByDate));
   }
 
   List<Map<String, String>> _getNotesForDay(DateTime day) {
@@ -244,7 +230,10 @@ class _CalendarPageState extends State<CalendarPage> {
           ],
         );
       },
-    );
+    ).whenComplete(() {
+      titleCtrl.dispose();
+      timeCtrl.dispose();
+    });
   }
 
   Future<void> _confirmDeleteNote(DateTime date, int index) async {

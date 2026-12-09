@@ -52,7 +52,7 @@ class _SearchPageState extends State<SearchPage> {
       final desc =
           (task['desc'] ?? '').toString().toLowerCase();
 
-      final isCompleted = task['time'] == 'Selesai';
+      final isCompleted = taskProvider.isTaskCompleted(task);
 
       final matchesSearch = query.isNotEmpty &&
           (title.contains(query) || desc.contains(query));

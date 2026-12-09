@@ -200,7 +200,7 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        onPressed: () {
+                        onPressed: () async {
                           if (titleController.text.trim().isEmpty) {
                             return;
                           }
@@ -214,18 +214,22 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                                 : deadlineStr,
                           };
 
-                          Provider.of<TaskProvider>(
-                            context,
+                          await Provider.of<TaskProvider>(
+                            this.context,
                             listen: false,
                           ).updateTask(_currentTask, updated);
+
+                          if (!mounted) return;
 
                           setState(() {
                             _currentTask = updated;
                           });
 
-                          Navigator.pop(modalCtx);
+                          if (modalCtx.mounted) {
+                            Navigator.pop(modalCtx);
+                          }
 
-                          ScaffoldMessenger.of(context).showSnackBar(
+                          ScaffoldMessenger.of(this.context).showSnackBar(
                             SnackBar(
                               content: const Text(
                                 'Tugas berhasil diperbarui!',
@@ -246,7 +250,10 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
           },
         );
       },
-    );
+    ).whenComplete(() {
+      titleController.dispose();
+      descController.dispose();
+    });
   }
 
   void _confirmDelete() {
@@ -288,16 +295,23 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
               backgroundColor: Colors.redAccent,
               foregroundColor: Colors.white,
             ),
-            onPressed: () {
-              Provider.of<TaskProvider>(
+            onPressed: () async {
+              final provider = Provider.of<TaskProvider>(
                 context,
                 listen: false,
-              ).deleteTask(_currentTask);
+              );
+              final messenger = ScaffoldMessenger.of(context);
+              final navigator = Navigator.of(context);
 
-              Navigator.pop(dialogCtx);
-              Navigator.pop(context);
+              await provider.deleteTask(_currentTask);
 
-              ScaffoldMessenger.of(context).showSnackBar(
+              if (dialogCtx.mounted) {
+                Navigator.pop(dialogCtx);
+              }
+              if (!mounted) return;
+              navigator.pop();
+
+              messenger.showSnackBar(
                 const SnackBar(
                   content: Text('Tugas telah dihapus'),
                 ),
@@ -611,13 +625,15 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                onPressed: () {
+                onPressed: () async {
                   final wasCompleted = _isCompleted;
 
-                  Provider.of<TaskProvider>(
+                  await Provider.of<TaskProvider>(
                     context,
                     listen: false,
                   ).toggleTaskStatus(_currentTask);
+
+                  if (!mounted) return;
 
                   setState(() {
                     if (wasCompleted) {

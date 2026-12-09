@@ -1,12 +1,15 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TaskProvider extends ChangeNotifier {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  FirebaseAuth? get _auth =>
+      Firebase.apps.isNotEmpty ? FirebaseAuth.instance : null;
+  FirebaseFirestore? get _firestore =>
+      Firebase.apps.isNotEmpty ? FirebaseFirestore.instance : null;
 
   List<Map<String, String>> _inProgressTasks = [];
   List<Map<String, String>> _completedTasks = [];
@@ -30,14 +33,24 @@ class TaskProvider extends ChangeNotifier {
 
   // Koleksi tugas berdasarkan UID pengguna Firebase
   CollectionReference<Map<String, dynamic>>? get _userTasksCollection {
-    final currentUser = _auth.currentUser;
+    final currentUser = _auth?.currentUser;
+    final firestore = _firestore;
 
-    if (currentUser == null) return null;
+    if (currentUser == null || firestore == null) return null;
 
-    return _firestore
+    return firestore
         .collection('users')
         .doc(currentUser.uid)
         .collection('tasks');
+  }
+
+  /// Mengecek apakah tugas berstatus selesai berdasarkan daftar atau field waktu.
+  bool isTaskCompleted(Map<String, String> task) {
+    final id = task['_id'];
+    if (id != null) {
+      return _completedTasks.any((t) => t['_id'] == id);
+    }
+    return task['time'] == 'Selesai';
   }
 
   // Membuat ID untuk tugas demo lokal
@@ -100,11 +113,20 @@ class TaskProvider extends ChangeNotifier {
       }
 
       final snapshot = await collection.get();
+      final docs = snapshot.docs.toList()
+        ..sort((a, b) {
+          final tsA = a.data()['createdAt'] as Timestamp?;
+          final tsB = b.data()['createdAt'] as Timestamp?;
+          if (tsA == null && tsB == null) return 0;
+          if (tsA == null) return 1;
+          if (tsB == null) return -1;
+          return tsA.compareTo(tsB);
+        });
 
       _inProgressTasks = [];
       _completedTasks = [];
 
-      for (final doc in snapshot.docs) {
+      for (final doc in docs) {
         final data = doc.data();
 
         final task = <String, String>{
@@ -184,8 +206,6 @@ class TaskProvider extends ChangeNotifier {
       if (id != null) {
         await collection.doc(id).delete();
       }
-    } else {
-      await _saveToLocal();
     }
 
     _inProgressTasks.removeAt(index);

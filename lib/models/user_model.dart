@@ -1,6 +1,7 @@
 
 import 'dart:convert';
 
+/// Model data pengguna yang menyimpan informasi profil akun.
 class UserModel {
   final String? uid;
   final String name;
@@ -9,6 +10,7 @@ class UserModel {
   final String bio;
   final String avatarUrl;
 
+  /// Membuat instance [UserModel] dengan nilai default untuk phone, bio, dan avatar.
   UserModel({
     this.uid,
     required this.name,
@@ -18,6 +20,7 @@ class UserModel {
     this.avatarUrl = 'https://i.pravatar.cc/150?img=3',
   });
 
+  /// Membuat salinan [UserModel] dengan memperbarui hanya field yang diberikan.
   UserModel copyWith({
     String? uid,
     String? name,
@@ -36,6 +39,7 @@ class UserModel {
     );
   }
 
+  /// Mengonversi objek [UserModel] menjadi Map untuk disimpan ke Firestore atau JSON.
   Map<String, dynamic> toMap() {
     return {
       'uid': uid,
@@ -47,6 +51,7 @@ class UserModel {
     };
   }
 
+  /// Membuat instance [UserModel] dari data Map (misalnya dari Firestore atau JSON).
   factory UserModel.fromMap(Map<String, dynamic> map) {
     return UserModel(
       uid: map['uid'],
@@ -59,8 +64,10 @@ class UserModel {
     );
   }
 
+  /// Mengonversi objek [UserModel] menjadi string JSON untuk penyimpanan lokal.
   String toJson() => json.encode(toMap());
 
+  /// Membuat instance [UserModel] dari string JSON yang tersimpan secara lokal.
   factory UserModel.fromJson(String source) =>
       UserModel.fromMap(json.decode(source));
 }

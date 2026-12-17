@@ -17,12 +17,14 @@ class _SearchPageState extends State<SearchPage> {
 
   String _selectedFilter = 'Semua';
 
+  /// Membersihkan controller input pencarian saat halaman dihapus.
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
 
+  /// Membangun halaman pencarian tugas dengan kolom input, filter kategori, dan daftar hasil.
   @override
   Widget build(BuildContext context) {
     final taskProvider = context.watch<TaskProvider>();

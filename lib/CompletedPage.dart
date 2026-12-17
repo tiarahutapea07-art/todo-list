@@ -8,6 +8,7 @@ class CompletedPage extends StatelessWidget {
 
   const CompletedPage({super.key, this.completedTasks});
 
+  /// Membangun tampilan daftar seluruh tugas yang sudah diselesaikan.
   @override
   Widget build(BuildContext context) {
     final taskProvider = Provider.of<TaskProvider>(context);

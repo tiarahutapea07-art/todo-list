@@ -26,6 +26,7 @@ class _RegisterPageState extends State<RegisterPage> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
 
+  /// Membersihkan semua controller input pendaftaran saat halaman dihapus.
   @override
   void dispose() {
     _nameController.dispose();
@@ -35,6 +36,7 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
+  /// Memvalidasi input pendaftaran, mendaftarkan akun via AuthProvider, dan masuk ke HomePage jika berhasil.
   Future<void> _handleRegister() async {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
@@ -77,6 +79,7 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
+  /// Membangun tampilan formulir pendaftaran akun baru.
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();

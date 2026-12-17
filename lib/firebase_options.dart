@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart'
 /// );
 /// ```
 class DefaultFirebaseOptions {
+  /// Mengembalikan konfigurasi [FirebaseOptions] yang sesuai dengan platform yang sedang berjalan.
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
       return web;

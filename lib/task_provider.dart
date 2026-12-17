@@ -5,9 +5,13 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Provider state management untuk mengelola daftar tugas (Firestore & lokal).
 class TaskProvider extends ChangeNotifier {
+  /// Mengambil instance [FirebaseAuth] jika Firebase sudah terinisialisasi.
   FirebaseAuth? get _auth =>
       Firebase.apps.isNotEmpty ? FirebaseAuth.instance : null;
+
+  /// Mengambil instance [FirebaseFirestore] jika Firebase sudah terinisialisasi.
   FirebaseFirestore? get _firestore =>
       Firebase.apps.isNotEmpty ? FirebaseFirestore.instance : null;
 
@@ -24,14 +28,14 @@ class TaskProvider extends ChangeNotifier {
     ..._completedTasks,
   ];
 
-  // Membersihkan daftar tugas dari memori saat logout
+  /// Membersihkan daftar tugas dari memori saat pengguna logout.
   void clearTasks() {
     _inProgressTasks = [];
     _completedTasks = [];
     notifyListeners();
   }
 
-  // Koleksi tugas berdasarkan UID pengguna Firebase
+  /// Mengambil referensi koleksi tugas di Firestore berdasarkan UID pengguna aktif.
   CollectionReference<Map<String, dynamic>>? get _userTasksCollection {
     final currentUser = _auth?.currentUser;
     final firestore = _firestore;
@@ -53,12 +57,12 @@ class TaskProvider extends ChangeNotifier {
     return task['time'] == 'Selesai';
   }
 
-  // Membuat ID untuk tugas demo lokal
+  /// Membuat ID unik berbasis timestamp untuk tugas yang disimpan secara lokal.
   String _generateLocalId() {
     return DateTime.now().microsecondsSinceEpoch.toString();
   }
 
-  // Menyimpan tugas demo ke SharedPreferences
+  /// Menyimpan daftar tugas berjalan dan selesai ke SharedPreferences lokal.
   Future<void> _saveToLocal() async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -67,7 +71,7 @@ class TaskProvider extends ChangeNotifier {
     await prefs.setString('completedTasks', jsonEncode(_completedTasks));
   }
 
-  // Mengambil tugas demo dari SharedPreferences
+  /// Memuat daftar tugas dari SharedPreferences lokal dan memastikan setiap tugas memiliki ID.
   Future<void> loadFromLocal() async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -98,7 +102,7 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Mengambil tugas dari Firestore atau penyimpanan demo lokal
+  /// Mengambil seluruh daftar tugas dari Firestore (atau lokal jika tidak login Firebase).
   Future<void> fetchTasksFromApi() async {
     isLoading = true;
     notifyListeners();
@@ -150,7 +154,7 @@ class TaskProvider extends ChangeNotifier {
     }
   }
 
-  // Mencari tugas
+  /// Mencari tugas berdasarkan kata kunci pada judul atau deskripsi.
   List<Map<String, String>> searchTasks(String query) {
     if (query.trim().isEmpty) {
       return [];
@@ -166,7 +170,7 @@ class TaskProvider extends ChangeNotifier {
     }).toList();
   }
 
-  // Menambahkan tugas
+  /// Menambahkan tugas baru ke Firestore (atau lokal) dan memperbarui state.
   Future<void> addTask(Map<String, String> task) async {
     final collection = _userTasksCollection;
 
@@ -193,7 +197,7 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Menghapus tugas berdasarkan index
+  /// Menghapus tugas berjalan berdasarkan indeksnya di daftar.
   Future<void> removeTask(int index) async {
     if (index < 0 || index >= _inProgressTasks.length) return;
 
@@ -217,7 +221,7 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Menandai tugas selesai
+  /// Menandai tugas berjalan pada indeks tertentu sebagai selesai.
   Future<void> completeTask(int index) async {
     if (index < 0 || index >= _inProgressTasks.length) return;
 
@@ -247,7 +251,7 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Mengubah status tugas
+  /// Membalik status tugas antara sedang berjalan dan selesai.
   Future<void> toggleTaskStatus(Map<String, String> task) async {
     final id = task['_id'];
 
@@ -302,7 +306,7 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Mengedit tugas
+  /// Memperbarui judul, deskripsi, dan deadline tugas yang sudah ada.
   Future<void> updateTask(
     Map<String, String> oldTask,
     Map<String, String> updatedTask,
@@ -346,7 +350,7 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Menghapus tugas
+  /// Menghapus tugas dari Firestore (atau lokal) dan dari daftar memori.
   Future<void> deleteTask(Map<String, String> task) async {
     final id = task['_id'];
 

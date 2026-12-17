@@ -10,6 +10,7 @@ const List<Map<String, String>> kDiverseAvatarPresets = [
   {'id': 'avatar:sri', 'name': 'Sri', 'group': 'Wanita Lansia'},
 ];
 
+/// Menormalisasi nilai avatarUrl kosong atau URL bawaan lama menjadi preset default 'avatar:dimas'.
 String normalizeAvatarId(String? avatarUrl) {
   if (avatarUrl == null ||
       avatarUrl.isEmpty ||
@@ -22,6 +23,7 @@ String normalizeAvatarId(String? avatarUrl) {
   return avatarUrl;
 }
 
+/// Mengembalikan [ImageProvider] (FileImage atau NetworkImage) berdasarkan path/URL avatar.
 ImageProvider getAvatarImage(String? avatarUrl) {
   if (avatarUrl == null || avatarUrl.isEmpty) {
     return const NetworkImage('https://i.pravatar.cc/150?img=33');
@@ -45,6 +47,7 @@ Widget buildUserAvatar({
   final diameter = radius * 2;
   final resolved = normalizeAvatarId(avatarUrl);
 
+  /// Membangun widget avatar ilustrasi berdasarkan ID preset.
   Widget presetWidget(String presetId) {
     return SizedBox(
       width: diameter,
@@ -99,6 +102,7 @@ class _DiverseAvatarPainter extends CustomPainter {
   final String presetId;
   const _DiverseAvatarPainter({required this.presetId});
 
+  /// Menentukan warna latar belakang lingkaran sesuai karakter preset avatar.
   Color get _bgColor {
     switch (presetId) {
       case 'avatar:siti':
@@ -117,6 +121,7 @@ class _DiverseAvatarPainter extends CustomPainter {
     }
   }
 
+  /// Menggambar latar belakang dan memilih ilustrasi karakter avatar sesuai [presetId].
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
@@ -148,7 +153,7 @@ class _DiverseAvatarPainter extends CustomPainter {
     }
   }
 
-  // 1. DIMAS — Laki-laki Muda
+  /// Menggambar ilustrasi karakter Dimas (laki-laki muda) pada canvas.
   void _paintDimas(Canvas canvas, double w, double h) {
     final shirt = Paint()..color = const Color(0xff25353a);
     final neck = Paint()..color = const Color(0xffe9a985);
@@ -205,6 +210,7 @@ class _DiverseAvatarPainter extends CustomPainter {
   }
 
   // 2. SITI — Wanita Muda Berhijab
+  /// Menggambar ilustrasi karakter Siti (wanita muda) pada canvas.
   void _paintSiti(Canvas canvas, double w, double h) {
     final tunic = Paint()..color = const Color(0xff9bb5a3);
     final hijab = Paint()..color = const Color(0xff2c4d45);
@@ -272,6 +278,7 @@ class _DiverseAvatarPainter extends CustomPainter {
   }
 
   // 3. BUDI — Laki-laki Dewasa Berkacamata
+  /// Menggambar ilustrasi karakter Budi (laki-laki dewasa) pada canvas.
   void _paintBudi(Canvas canvas, double w, double h) {
     final shirt = Paint()..color = const Color(0xff365350);
     final collar = Paint()..color = const Color(0xff273f3c);
@@ -339,6 +346,7 @@ class _DiverseAvatarPainter extends CustomPainter {
   }
 
   // 4. MAYA — Wanita Dewasa Rambut Bergelombang & Kacamata
+  /// Menggambar ilustrasi karakter Maya (wanita dewasa) pada canvas.
   void _paintMaya(Canvas canvas, double w, double h) {
     final hairBack = Paint()..color = const Color(0xff4a3227);
     final blouse = Paint()..color = const Color(0xff385958);
@@ -410,6 +418,7 @@ class _DiverseAvatarPainter extends CustomPainter {
   }
 
   // 5. HENDRA — Laki-laki Tua / Lansia Berambut & Berjenggot Putih
+  /// Menggambar ilustrasi karakter Hendra (laki-laki lansia) pada canvas.
   void _paintHendra(Canvas canvas, double w, double h) {
     final shirt = Paint()..color = const Color(0xff435847);
     final collar = Paint()..color = const Color(0xff314234);
@@ -503,6 +512,7 @@ class _DiverseAvatarPainter extends CustomPainter {
   }
 
   // 6. SRI — Wanita Tua / Nenek Berhijab Ramah
+  /// Menggambar ilustrasi karakter Sri (wanita lansia) pada canvas.
   void _paintSri(Canvas canvas, double w, double h) {
     final hijab = Paint()..color = const Color(0xff2e4a49);
     final hijabFold = Paint()
@@ -567,6 +577,7 @@ class _DiverseAvatarPainter extends CustomPainter {
   }
 
   // ---------- Helper bentuk wajah & fitur ----------
+  /// Menggambar bentuk dasar telinga dan wajah untuk ilustrasi avatar.
   void _drawEarsAndFace(
     Canvas canvas,
     double w,
@@ -595,6 +606,7 @@ class _DiverseAvatarPainter extends CustomPainter {
     );
   }
 
+  /// Menggambar detail fitur wajah (alis, mata, hidung, senyum, dan garis ekspresi).
   void _drawFacialFeatures(
     Canvas canvas,
     double w,
@@ -694,6 +706,7 @@ class _DiverseAvatarPainter extends CustomPainter {
     }
   }
 
+  /// Menggambar bingkai kacamata pada wajah karakter avatar.
   void _drawGlasses(Canvas canvas, double w, double h, Color frameColor) {
     final g = Paint()
       ..color = frameColor
@@ -715,6 +728,7 @@ class _DiverseAvatarPainter extends CustomPainter {
     canvas.drawLine(Offset(w * 0.655, h * 0.475), Offset(w * 0.70, h * 0.475), g);
   }
 
+  /// Menentukan apakah painter avatar perlu menggambar ulang saat [presetId] berubah.
   @override
   bool shouldRepaint(covariant _DiverseAvatarPainter oldDelegate) =>
       oldDelegate.presetId != presetId;

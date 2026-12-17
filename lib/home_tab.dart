@@ -15,6 +15,7 @@ class _HeaderClipper extends CustomClipper<Path> {
 
   const _HeaderClipper({required this.edgeY});
 
+  /// Membentuk path kurva melengkung di bagian bawah header hijau beranda.
   @override
   Path getClip(Size size) {
     final path = Path()
@@ -31,6 +32,7 @@ class _HeaderClipper extends CustomClipper<Path> {
     return path;
   }
 
+  /// Menentukan apakah clipper perlu menggambar ulang saat [edgeY] berubah.
   @override
   bool shouldReclip(covariant _HeaderClipper oldClipper) =>
       oldClipper.edgeY != edgeY;
@@ -53,7 +55,7 @@ class _HomeTabState extends State<HomeTab> {
 
   int _filter = 0;
 
-  // ---------- Warna deadline ----------
+  /// Menentukan warna indikator deadline (merah jika mendesak <= 1 hari, kuning jika masih lama).
   Color _deadlineColor(String time) {
     const red = Color(0xffee6b60);
     const amber = Color(0xffe3a63c);
@@ -98,6 +100,7 @@ class _HomeTabState extends State<HomeTab> {
     return diff <= 1 ? red : amber;
   }
 
+  /// Membangun tampilan tab Beranda berisi header, kartu ringkasan, filter chip, dan daftar tugas.
   @override
   Widget build(BuildContext context) {
     final isDark =
@@ -357,8 +360,7 @@ class _HomeTabState extends State<HomeTab> {
     );
   }
 
-  // ---------- Baris atas ----------
-  // Avatar, sapaan, pencarian, dan notifikasi.
+  /// Membangun baris atas header berisi avatar, sapaan nama pengguna, tombol cari, dan notifikasi.
   Widget _topRow() {
     return Row(
       children: [
@@ -440,7 +442,7 @@ class _HomeTabState extends State<HomeTab> {
     );
   }
 
-  // ---------- Tombol lingkaran ----------
+  /// Membangun tombol ikon berbentuk lingkaran transparan pada header.
   Widget _circleButton({
     required IconData icon,
     required VoidCallback onTap,
@@ -491,6 +493,7 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   // ---------- Kartu ringkasan ----------
+  /// Membangun kartu ringkasan jumlah tugas aktif atau tugas tuntas.
   Widget _summaryCard({
     required bool isDark,
     required String title,
@@ -607,6 +610,7 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   // ---------- Chip filter ----------
+  /// Membangun chip filter kategori tugas (Semua, Berjalan, Selesai).
   Widget _chip(
     String label,
     int index,
@@ -658,6 +662,7 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   // ---------- Kartu tugas ----------
+  /// Membangun kartu tampilan satu item tugas lengkap dengan tombol status dan navigasi ke detail.
   Widget _taskCard(
     Map<String, String> task,
     bool isDark,
@@ -791,6 +796,7 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   // ---------- Deadline ----------
+  /// Membangun label kapsul berwarna yang menampilkan status selesai atau informasi deadline.
   Widget _deadlinePill(
     String time,
     bool done,

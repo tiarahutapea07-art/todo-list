@@ -17,6 +17,7 @@ class TaskListPage extends StatefulWidget {
 class _TaskListPageState extends State<TaskListPage> {
   String _filterMode = 'Semua'; // Semua | Berjalan | Selesai
 
+  /// Menampilkan bottom sheet untuk memilih filter tampilan daftar tugas (Semua, Berjalan, Selesai).
   void _showFilterSheet() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primaryColor = isDark ? const Color(0xff4a7c6f) : const Color(0xff1f4d40);
@@ -96,7 +97,7 @@ class _TaskListPageState extends State<TaskListPage> {
     );
   }
 
-  // ---------- Visual badge kiri berdasarkan topik tugas ----------
+  /// Membangun ikon badge kategori di sisi kiri kartu tugas berdasarkan kata kunci judul.
   Widget _buildSubjectBadge(String title, int index, bool isDark) {
     final lower = title.toLowerCase();
 
@@ -180,6 +181,7 @@ class _TaskListPageState extends State<TaskListPage> {
     );
   }
 
+  /// Membangun wadah persegi membulat bergradasi untuk membungkus ikon kategori tugas.
   Widget _iconContainer({
     required List<Color> colors,
     required Widget child,
@@ -200,7 +202,7 @@ class _TaskListPageState extends State<TaskListPage> {
     );
   }
 
-  // ---------- Pill Deadline berwarna sesuai desain ----------
+  /// Membangun label kapsul berwarna yang menampilkan status selesai atau deadline tugas.
   Widget _buildDeadlinePill(String time, bool isCompleted) {
     if (isCompleted) {
       return Container(
@@ -275,6 +277,7 @@ class _TaskListPageState extends State<TaskListPage> {
     );
   }
 
+  /// Membangun tampilan halaman daftar semua tugas beserta header, pencarian, dan filter.
   @override
   Widget build(BuildContext context) {
     final taskProvider = Provider.of<TaskProvider>(context);
@@ -450,6 +453,7 @@ class _TaskListPageState extends State<TaskListPage> {
     );
   }
 
+  /// Membangun tombol ikon berbentuk lingkaran pada header halaman daftar tugas.
   Widget _headerCircleButton({
     required IconData icon,
     required VoidCallback onTap,
@@ -480,6 +484,7 @@ class _HierarchyIconPainter extends CustomPainter {
 
   const _HierarchyIconPainter({required this.color, this.twoLevels = false});
 
+  /// Menggambar ikon diagram hierarki (untuk topik Algoritma atau Struktur Data) pada canvas.
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
@@ -536,6 +541,7 @@ class _HierarchyIconPainter extends CustomPainter {
     }
   }
 
+  /// Menentukan apakah painter diagram hierarki perlu digambar ulang saat warna berubah.
   @override
   bool shouldRepaint(covariant _HierarchyIconPainter oldDelegate) =>
       oldDelegate.color != color;
@@ -545,6 +551,7 @@ class _MobileCodeIconPainter extends CustomPainter {
   final Color color;
   const _MobileCodeIconPainter({required this.color});
 
+  /// Menggambar ikon smartphone dengan simbol kode </> pada canvas.
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
@@ -581,6 +588,7 @@ class _MobileCodeIconPainter extends CustomPainter {
     canvas.drawLine(Offset(w * 0.54, h * 0.39), Offset(w * 0.46, h * 0.59), p);
   }
 
+  /// Menentukan apakah painter ikon mobile perlu digambar ulang saat warna berubah.
   @override
   bool shouldRepaint(covariant _MobileCodeIconPainter oldDelegate) =>
       oldDelegate.color != color;
@@ -590,6 +598,7 @@ class _DatabaseIconPainter extends CustomPainter {
   final Color color;
   const _DatabaseIconPainter({required this.color});
 
+  /// Menggambar ikon silinder basis data pada canvas.
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
@@ -623,6 +632,7 @@ class _DatabaseIconPainter extends CustomPainter {
     }
   }
 
+  /// Menentukan apakah painter ikon database perlu digambar ulang saat warna berubah.
   @override
   bool shouldRepaint(covariant _DatabaseIconPainter oldDelegate) =>
       oldDelegate.color != color;

@@ -10,6 +10,7 @@ class _ProfileBackdropClipper extends CustomClipper<Path> {
   final double edgeY;
   const _ProfileBackdropClipper({required this.edgeY});
 
+  /// Membentuk path kurva melengkung untuk latar belakang header halaman profil.
   @override
   Path getClip(Size size) {
     final path = Path()
@@ -25,6 +26,7 @@ class _ProfileBackdropClipper extends CustomClipper<Path> {
     return path;
   }
 
+  /// Menentukan apakah clipper perlu menggambar ulang saat nilai [edgeY] berubah.
   @override
   bool shouldReclip(covariant _ProfileBackdropClipper oldClipper) =>
       oldClipper.edgeY != edgeY;
@@ -47,7 +49,7 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  // Switch animasi halus: bulatan bergeser ke kanan (Dark) & ke kiri (Light)
+  /// Membangun switch animasi geser untuk mengubah mode terang dan mode gelap.
   Widget _buildSlidingSwitch({
     required bool isDark,
     required VoidCallback onToggle,
@@ -101,6 +103,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  /// Menampilkan modal bottom sheet pengaturan tema dan notifikasi.
   void _showSettings() {
     showModalBottomSheet(
       context: context,
@@ -281,6 +284,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  /// Menampilkan dialog informasi bantuan, dukungan, dan versi aplikasi.
   void _showHelpSupport() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
@@ -365,6 +369,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  /// Menampilkan dialog konfirmasi logout, membersihkan tugas, dan kembali ke halaman login.
   void _handleLogout() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
@@ -436,6 +441,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  /// Membangun tampilan halaman profil pengguna, statistik tugas, dan menu pengaturan.
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
@@ -883,6 +889,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  /// Membangun kartu statistik ringkas (jumlah tugas berjalan atau selesai).
   Widget _statCard({
     required String label,
     required String value,
@@ -923,6 +930,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  /// Membangun satu baris item menu opsi pada halaman profil.
   Widget _profileOption({
     required String title,
     required IconData icon,

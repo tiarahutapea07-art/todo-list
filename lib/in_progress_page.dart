@@ -18,6 +18,7 @@ class InProgressPage extends StatefulWidget {
 }
 
 class _InProgressPageState extends State<InProgressPage> {
+  /// Membangun tampilan daftar tugas yang sedang berjalan lengkap dengan checkbox penyelesaian.
   @override
   Widget build(BuildContext context) {
     final taskProvider = Provider.of<TaskProvider>(context);

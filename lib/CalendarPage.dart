@@ -11,6 +11,7 @@ class _CalendarHeaderClipper extends CustomClipper<Path> {
   final double edgeY;
   const _CalendarHeaderClipper({required this.edgeY});
 
+  /// Membentuk path kurva melengkung untuk header halaman kalender.
   @override
   Path getClip(Size size) {
     final path = Path()
@@ -26,6 +27,7 @@ class _CalendarHeaderClipper extends CustomClipper<Path> {
     return path;
   }
 
+  /// Menentukan apakah clipper perlu menggambar ulang saat [edgeY] berubah.
   @override
   bool shouldReclip(covariant _CalendarHeaderClipper oldClipper) =>
       oldClipper.edgeY != edgeY;
@@ -53,6 +55,7 @@ class _CalendarPageState extends State<CalendarPage> {
   late DateTime _selectedDay;
   final Map<String, List<Map<String, String>>> _notesByDate = {};
 
+  /// Menginisialisasi tanggal fokus/terpilih ke hari ini dan memuat catatan harian tersimpan.
   @override
   void initState() {
     super.initState();
@@ -62,15 +65,18 @@ class _CalendarPageState extends State<CalendarPage> {
     _loadNotes();
   }
 
+  /// Mengonversi objek [DateTime] menjadi kunci string berformat 'YYYY-MM-DD'.
   String _dateKey(DateTime day) =>
       '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
 
+  /// Menghasilkan kunci penyimpanan SharedPreferences yang unik untuk setiap akun pengguna.
   String get _storageKey {
     final user = context.read<AuthProvider>().user;
     final scope = user?.uid ?? user?.email ?? 'guest';
     return 'calendar_daily_notes_v2_$scope';
   }
 
+  /// Memuat daftar catatan harian per tanggal dari SharedPreferences lokal.
   Future<void> _loadNotes() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_storageKey);
@@ -92,15 +98,18 @@ class _CalendarPageState extends State<CalendarPage> {
     }
   }
 
+  /// Menyimpan seluruh peta catatan harian ke SharedPreferences lokal.
   Future<void> _saveNotes() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_storageKey, jsonEncode(_notesByDate));
   }
 
+  /// Mengambil daftar catatan harian untuk tanggal tertentu.
   List<Map<String, String>> _getNotesForDay(DateTime day) {
     return _notesByDate[_dateKey(day)] ?? [];
   }
 
+  /// Menampilkan dialog notifikasi default kalender jika callback [onNotification] tidak diberikan.
   void _defaultNotificationDialog() {
     if (widget.onNotification != null) {
       widget.onNotification!();
@@ -133,6 +142,7 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 
+  /// Menampilkan dialog untuk menambahkan catatan kegiatan baru pada tanggal terpilih.
   void _showAddNoteDialog(DateTime date) {
     final titleCtrl = TextEditingController();
     final timeCtrl = TextEditingController(text: '09:00 - 10:30 WIB');
@@ -236,6 +246,7 @@ class _CalendarPageState extends State<CalendarPage> {
     });
   }
 
+  /// Menampilkan dialog konfirmasi sebelum menghapus catatan harian pada indeks tertentu.
   Future<void> _confirmDeleteNote(DateTime date, int index) async {
     final key = _dateKey(date);
     final notes = _notesByDate[key];
@@ -283,6 +294,7 @@ class _CalendarPageState extends State<CalendarPage> {
     }
   }
 
+  /// Membangun tampilan halaman kalender interaktif beserta daftar catatan harian.
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -543,6 +555,7 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 
+  /// Membangun grid daftar catatan harian untuk tanggal yang sedang dipilih.
   Widget _buildNotesGrid(
     List<Map<String, String>> notes,
     bool isDark,
@@ -617,6 +630,7 @@ class _CalendarPageState extends State<CalendarPage> {
     return Column(children: widgets);
   }
 
+  /// Membangun kartu tampilan satu catatan kegiatan lengkap dengan tombol hapus.
   Widget _noteCard({
     required Map<String, String> note,
     required int index,
@@ -708,6 +722,7 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 
+  /// Membangun tombol ikon lingkaran pada header halaman kalender.
   Widget _headerCircleButton({
     required IconData icon,
     required VoidCallback onTap,

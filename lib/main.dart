@@ -11,6 +11,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'home_tab.dart';
 
+/// Titik masuk utama aplikasi: menginisialisasi Firebase dan menjalankan widget root dengan Provider.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -43,12 +44,14 @@ class TaskFlowApp extends StatefulWidget {
 class _TaskFlowAppState extends State<TaskFlowApp> {
   bool _isDarkMode = false;
 
+  /// Mengubah tema aplikasi antara mode terang dan mode gelap.
   void _toggleTheme() {
     setState(() {
       _isDarkMode = !_isDarkMode;
     });
   }
 
+  /// Membangun konfigurasi MaterialApp, tema terang/gelap, dan routing awal berdasarkan sesi login.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -145,6 +148,7 @@ class _LoginPageState extends State<LoginPage> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
+  /// Membersihkan controller input email dan password saat halaman dihapus.
   @override
   void dispose() {
     _emailController.dispose();
@@ -152,6 +156,7 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  /// Memproses login menggunakan email dan password lalu menavigasi ke HomePage jika berhasil.
   Future<void> _handleLogin() async {
     final auth = context.read<AuthProvider>();
 
@@ -173,6 +178,7 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  /// Menampilkan dialog untuk mengirim tautan reset password ke email pengguna.
   void _showForgotPasswordDialog() {
     final emailCtrl = TextEditingController(text: _emailController.text.trim());
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -258,6 +264,7 @@ class _LoginPageState extends State<LoginPage> {
     ).whenComplete(emailCtrl.dispose);
   }
 
+  /// Membangun tampilan antarmuka halaman login.
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
@@ -488,6 +495,7 @@ class _HomePageState extends State<HomePage> {
   int _navIndex = 0;
   late final PageController _pageController;
 
+  /// Menginisialisasi PageController dan memuat daftar tugas awal dari provider.
   @override
   void initState() {
     super.initState();
@@ -500,12 +508,14 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  /// Membersihkan PageController saat halaman HomePage dihapus.
   @override
   void dispose() {
     _pageController.dispose();
     super.dispose();
   }
 
+  /// Berpindah halaman pada PageView sesuai tab navigasi bawah yang dipilih.
   void _onBottomNavTapped(int index) {
     setState(() {
       _navIndex = index;
@@ -518,6 +528,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// Menampilkan dialog informasi status notifikasi tugas.
   void _showNotificationDialog() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
@@ -560,6 +571,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// Membangun kerangka utama aplikasi dengan PageView, FAB tambah tugas, dan BottomAppBar.
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -619,6 +631,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// Membangun satu item tombol navigasi pada BottomAppBar beserta indikator aktif.
   Widget _navItem(int index, IconData icon, String label, bool isDark) {
     final selected = _navIndex == index;
     final activeColor = isDark ? const Color(0xff80cbc4) : const Color(0xff1f4d40);
@@ -663,6 +676,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// Menampilkan modal bottom sheet untuk membuat dan menyimpan tugas baru.
   void _addTaskModal() {
     String taskTitle = '';
     String taskDescription = '';

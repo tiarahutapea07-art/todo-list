@@ -16,14 +16,17 @@ class TaskDetailPage extends StatefulWidget {
 class _TaskDetailPageState extends State<TaskDetailPage> {
   late Map<String, String> _currentTask;
 
+  /// Menginisialisasi salinan lokal data tugas yang diterima dari halaman sebelumnya.
   @override
   void initState() {
     super.initState();
     _currentTask = Map<String, String>.from(widget.task);
   }
 
+  /// Mengecek apakah tugas yang sedang ditampilkan berstatus selesai.
   bool get _isCompleted => _currentTask['time'] == 'Selesai';
 
+  /// Menampilkan bottom sheet untuk mengedit judul, deskripsi, dan deadline tugas.
   void _showEditDialog() {
     final titleController =
         TextEditingController(text: _currentTask['title']);
@@ -256,6 +259,7 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
     });
   }
 
+  /// Menampilkan dialog konfirmasi sebelum menghapus tugas secara permanen.
   void _confirmDelete() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -324,6 +328,7 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
     );
   }
 
+  /// Membangun tampilan detail tugas, informasi proyek, serta tombol edit, hapus, dan ubah status.
   @override
   Widget build(BuildContext context) {
     final isDark =
@@ -666,6 +671,7 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
   }
 
   // Fungsi informasi yang sudah diperbaiki agar tidak overflow
+  /// Membangun satu baris pasangan ikon, label, dan nilai pada kartu Informasi Proyek.
   Widget _infoRow(
     IconData icon,
     String label,

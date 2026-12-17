@@ -5,9 +5,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+/// Provider state management untuk autentikasi dan profil pengguna via Firebase.
 class AuthProvider extends ChangeNotifier {
+  /// Mengambil instance [FirebaseAuth] jika Firebase sudah terinisialisasi.
   FirebaseAuth? get _auth =>
       Firebase.apps.isNotEmpty ? FirebaseAuth.instance : null;
+
+  /// Mengambil instance [FirebaseFirestore] jika Firebase sudah terinisialisasi.
   FirebaseFirestore? get _firestore =>
       Firebase.apps.isNotEmpty ? FirebaseFirestore.instance : null;
 
@@ -24,6 +28,7 @@ class AuthProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   String? get token => _token;
 
+  /// Mengambil profil pengguna dari Firestore, atau membuatnya jika belum ada.
   Future<UserModel> _getOrCreateFirestoreProfile(User firebaseUser) async {
     final firestore = _firestore;
     if (firestore == null) {
@@ -72,9 +77,12 @@ class AuthProvider extends ChangeNotifier {
     return profile;
   }
 
+  /// Konstruktor yang langsung memuat sesi login pengguna saat aplikasi dimulai.
   AuthProvider() {
     _loadUserSession();
   }
+
+  /// Memuat sesi pengguna Firebase yang masih aktif saat aplikasi dibuka.
   Future<void> _loadUserSession() async {
     try {
       final currentUser = _auth?.currentUser;
@@ -93,6 +101,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Menyimpan data profil pengguna ke SharedPreferences lokal.
   Future<void> _saveUserSession(UserModel user) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -102,6 +111,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Melakukan login pengguna menggunakan email dan password melalui Firebase Auth.
   Future<bool> login(String email, String password) async {
     if (email.isEmpty || password.isEmpty) {
       _errorMessage = 'Email dan password tidak boleh kosong';
@@ -173,6 +183,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Mendaftarkan akun pengguna baru di Firebase Auth dan menyimpan profilnya ke Firestore.
   Future<bool> signUp({
     required String name,
     required String email,
@@ -269,6 +280,7 @@ class AuthProvider extends ChangeNotifier {
   // Update profil user yang tersinkronisasi dan disimpan lokal
 
   // Update profil user yang tersinkronisasi dan disimpan lokal
+  /// Memperbarui data profil pengguna di lokal, Firebase Auth, dan Firestore.
   Future<bool> updateProfile({
     required String name,
     required String email,
@@ -326,6 +338,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Mengirim email tautan reset password melalui Firebase Auth.
   Future<bool> resetPassword(String email) async {
     if (email.trim().isEmpty) {
       _errorMessage = 'Masukkan email untuk reset password';
@@ -349,6 +362,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Mengeluarkan pengguna dari Firebase Auth dan menghapus sesi profil lokal.
   Future<void> logout() async {
     try {
       await _auth?.signOut();
@@ -363,6 +377,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Menghapus pesan error autentikasi yang sedang ditampilkan.
   void clearError() {
     _errorMessage = null;
     notifyListeners();

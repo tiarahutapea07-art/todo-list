@@ -11,6 +11,7 @@ class _ArchHeaderClipper extends CustomClipper<Path> {
   final double peakY;
   const _ArchHeaderClipper({required this.peakY});
 
+  /// Membentuk path kubah melengkung untuk header halaman edit profil.
   @override
   Path getClip(Size size) {
     final sideY = size.height;
@@ -23,6 +24,7 @@ class _ArchHeaderClipper extends CustomClipper<Path> {
     return path;
   }
 
+  /// Menentukan apakah clipper perlu menggambar ulang saat [peakY] berubah.
   @override
   bool shouldReclip(covariant _ArchHeaderClipper oldClipper) =>
       oldClipper.peakY != peakY;
@@ -43,6 +45,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   late String _selectedAvatar;
   final ImagePicker _picker = ImagePicker();
 
+  /// Menginisialisasi controller input dan avatar awal dari data pengguna saat ini.
   @override
   void initState() {
     super.initState();
@@ -54,6 +57,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _selectedAvatar = normalizeAvatarId(user?.avatarUrl);
   }
 
+  /// Membersihkan seluruh TextEditingController saat halaman dihapus.
   @override
   void dispose() {
     _nameController.dispose();
@@ -63,6 +67,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     super.dispose();
   }
 
+  /// Membuka kamera perangkat untuk mengambil foto profil secara langsung.
   Future<void> _takePhotoDirectly() async {
     try {
       final XFile? photo = await _picker.pickImage(
@@ -100,6 +105,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     }
   }
 
+  /// Membuka galeri perangkat untuk memilih gambar sebagai foto profil.
   Future<void> _pickFromGallery() async {
     try {
       final XFile? image = await _picker.pickImage(
@@ -136,6 +142,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     }
   }
 
+  /// Memilih satu preset avatar ilustrasi secara acak selain avatar yang sedang aktif.
   void _randomizeAvatar() {
     final candidates = kDiverseAvatarPresets
         .where((item) => item['id'] != _selectedAvatar)
@@ -157,6 +164,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
+  /// Menampilkan modal bottom sheet pilihan sumber foto profil (kamera atau galeri).
   void _showPhotoPickerOptions() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
@@ -253,6 +261,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
+  /// Memvalidasi dan menyimpan perubahan profil pengguna melalui AuthProvider.
   Future<void> _saveProfile() async {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
@@ -284,6 +293,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     }
   }
 
+  /// Membangun tampilan antarmuka halaman edit profil dan pemilih avatar.
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
@@ -601,6 +611,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
+  /// Membangun satu kartu pilihan preset avatar dalam grid.
   Widget _buildAvatarGridItem(Map<String, String> item, bool isDark) {
     final id = item['id']!;
     final name = item['name']!;
@@ -644,6 +655,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
+  /// Membangun komponen input teks bergaya konsisten untuk field profil.
   Widget _buildProfileField({
     required String label,
     required TextEditingController controller,
